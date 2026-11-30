@@ -6,7 +6,7 @@
 ##  Windows の操作を Emacs のキーバインドで行うための設定（Keyhac版）
 #########################################################################
 
-fakeymacs_version = "20261112_01"
+fakeymacs_version = "20261130_01"
 
 import time
 import os
@@ -690,21 +690,23 @@ def configure(keymap):
 
                 elif event == EVENT_OBJECT_NAMECHANGE:
                     if idChild == 0:
-                        if hwnd == user32.GetForegroundWindow():
-                            try:
-                                process_name = getProcessName()
-                                if process_name and name_change_app.match(process_name):
+                        def _check_and_update():
+                            if hwnd == user32.GetForegroundWindow():
+                                try:
+                                    process_name = getProcessName()
+                                    if process_name and name_change_app.match(process_name):
 
-                                    if fc.debug:
-                                        print("")
-                                        print(f"Window : exe   : {process_name}")
-                                        print(f"       : class : {getClassName()}")
-                                        print(f"       : text  : {getText()}")
-                                        print("")
+                                        if fc.debug:
+                                            print("")
+                                            print(f"Window : exe   : {process_name}")
+                                            print(f"       : class : {getClassName()}")
+                                            print(f"       : text  : {getText()}")
+                                            print("")
 
-                                    updateKeymap(True)
-                            except:
-                                pass
+                                        updateKeymap(True)
+                                except:
+                                    pass
+                        keymap.delayedCall(_check_and_update, 200)
 
                 hook_enabled = True
             else:
